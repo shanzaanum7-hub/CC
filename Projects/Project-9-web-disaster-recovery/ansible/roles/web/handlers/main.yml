@@ -1,0 +1,9 @@
+﻿---
+- name: Test and Reload Nginx
+  command: nginx -t
+  notify: Restart Nginx Service
+
+- name: Restart Nginx Service
+  service:
+    name: nginx
+    state: reloaded

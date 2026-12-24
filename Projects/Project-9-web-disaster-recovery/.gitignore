@@ -1,0 +1,31 @@
+﻿# Terraform local state and modules
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# SSH Keys and Certificates
+*.pem
+*.key
+*.pub
+*.crt
+
+# AWS & Environment secrets
+.aws/
+.env
+*.env
+
+# Ansible execution artifacts
+*.retry
+ansible.log
+
+# OS & Python junk
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# Local backup archives cache
+backups/*.tar.gz
+!backups/manifest.example

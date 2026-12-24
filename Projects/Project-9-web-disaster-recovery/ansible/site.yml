@@ -1,0 +1,5 @@
+﻿---
+- name: Deploy Gateway and Web Tier
+  hosts: all
+  roles:
+    - role: web

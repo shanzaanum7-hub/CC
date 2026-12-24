@@ -1,0 +1,10 @@
+﻿variable "vpc_id" { type = string }
+variable "subnet_a_id" { type = string }
+variable "subnet_b_id" { type = string }
+variable "ami_id" { type = string }
+variable "instance_type" { type = string }
+variable "key_name" { type = string }
+variable "admin_ip" { type = string }
+variable "gateway_sg_id" { type = string }
+variable "backup_bucket_arn" { type = string }
+variable "project_name" { type = string }

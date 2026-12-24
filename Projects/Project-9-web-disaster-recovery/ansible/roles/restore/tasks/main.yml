@@ -1,0 +1,55 @@
+﻿---
+- name: Fail if target backup timestamp is not specified
+  fail:
+    msg: "Please pass -e restore_timestamp=YYYYMMDD_HHMMSS to the playbook"
+  when: restore_timestamp is not defined
+
+- name: Create Temporary Restore Staging Area
+  file:
+    path: "/tmp/restore_staging"
+    state: directory
+    mode: '0700'
+
+- name: Download Selected Backup Archive from Private S3
+  shell: |
+    aws s3 cp s3://{{ backup_bucket_name }}/backups/{{ restore_timestamp }}/backup_{{ inventory_hostname }}_{{ restore_timestamp }}.tar.gz /tmp/restore_staging/backup.tar.gz
+  environment:
+    AWS_DEFAULT_REGION: us-east-1
+
+- name: Extract Archive to Staging
+  unarchive:
+    src: /tmp/restore_staging/backup.tar.gz
+    dest: /tmp/restore_staging/
+    remote_src: yes
+
+- name: Validate Integrity against Manifest Checksums
+  shell: |
+    cd /tmp/restore_staging/var/www/html
+    sha256sum -c manifest.sha256
+  args:
+    executable: /bin/bash
+  register: checksum_verification
+
+- name: Output Checksum Verification Status
+  debug:
+    var: checksum_verification.stdout_lines
+
+- name: Atomically Restore Application Content
+  shell: |
+    cp -r /tmp/restore_staging/var/www/html/* /var/www/html/
+    chown -R www-data:www-data /var/www/html
+    cp /tmp/restore_staging/etc/nginx/sites-available/default /etc/nginx/sites-available/default
+
+- name: Validate Restored Nginx Configuration
+  command: nginx -t
+  register: nginx_test
+
+- name: Reload Nginx Service
+  service:
+    name: nginx
+    state: reloaded
+
+- name: Cleanup Staging Directory
+  file:
+    path: "/tmp/restore_staging"
+    state: absent
