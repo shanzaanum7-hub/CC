@@ -1,0 +1,5 @@
+﻿---
+- name: Back up Application and Nginx Configuration
+  hosts: backends
+  roles:
+    - role: backup

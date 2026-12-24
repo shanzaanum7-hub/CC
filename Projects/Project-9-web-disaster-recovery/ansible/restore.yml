@@ -1,0 +1,5 @@
+﻿---
+- name: Restore Application and Validate Integrity
+  hosts: backends
+  roles:
+    - role: restore

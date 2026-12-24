@@ -1,0 +1,49 @@
+﻿---
+- name: Set Backup Timestamp Fact
+  set_fact:
+    backup_timestamp: "{{ lookup('pipe', 'date -u +%Y%m%d_%H%M%SZ') }}"
+  run_once: true
+
+- name: Create Temporary Backup Staging Directory
+  file:
+    path: "/tmp/backup_staging_{{ backup_timestamp }}"
+    state: directory
+    mode: '0700'
+
+- name: Generate Fresh SHA-256 Checksum Manifest
+  shell: |
+    cd /var/www/html
+    sha256sum $(find . -type f ! -name 'manifest.sha256') > manifest.sha256
+  args:
+    executable: /bin/bash
+
+- name: Create Compressed Backup Archive
+  archive:
+    path:
+      - /var/www/html
+      - /etc/nginx/sites-available/default
+    dest: "/tmp/backup_staging_{{ backup_timestamp }}/backup_{{ inventory_hostname }}_{{ backup_timestamp }}.tar.gz"
+    format: gz
+
+- name: Upload Backup Archive to Private S3 Bucket
+  shell: |
+    aws s3 cp /tmp/backup_staging_{{ backup_timestamp }}/backup_{{ inventory_hostname }}_{{ backup_timestamp }}.tar.gz \
+      s3://{{ backup_bucket_name }}/backups/{{ backup_timestamp }}/backup_{{ inventory_hostname }}_{{ backup_timestamp }}.tar.gz \
+      --metadata "backup_created={{ backup_timestamp }},app_version={{ app_version }}"
+  environment:
+    AWS_DEFAULT_REGION: us-east-1
+
+- name: Record Backup Log Locally
+  delegate_to: localhost
+  become: false
+  copy:
+    content: |
+      BACKUP_TIMESTAMP={{ backup_timestamp }}
+      APP_VERSION={{ app_version }}
+      S3_PREFIX=s3://{{ backup_bucket_name }}/backups/{{ backup_timestamp }}/
+    dest: "{{ playbook_dir }}/../backups/latest_backup.env"
+
+- name: Remove Temporary Staging Directory
+  file:
+    path: "/tmp/backup_staging_{{ backup_timestamp }}"
+    state: absent

@@ -1,0 +1,6 @@
+﻿aws_region    = "us-east-1"
+project_name  = "project9-dr"
+instance_type = "t2.micro"
+ami_id        = "ami-0c7217cdde317cfec"
+key_name      = "vockey"
+admin_ip      = "0.0.0.0/0"

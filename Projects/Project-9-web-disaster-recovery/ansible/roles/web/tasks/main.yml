@@ -1,0 +1,62 @@
+﻿---
+- name: Install Nginx, AWS CLI and Unzip
+  apt:
+    name:
+      - nginx
+      - awscli
+      - unzip
+    state: present
+    update_cache: yes
+
+- name: Ensure Nginx is enabled and running
+  service:
+    name: nginx
+    state: started
+    enabled: yes
+
+- name: Configure Gateway Reverse Proxy
+  when: inventory_hostname in groups['gateway']
+  template:
+    src: nginx_gateway.conf.j2
+    dest: /etc/nginx/sites-available/default
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Test and Reload Nginx
+
+- name: Configure Backend Application
+  when: inventory_hostname in groups['backends']
+  block:
+    - name: Create Web Root Directory
+      file:
+        path: /var/www/html
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0755'
+
+    - name: Deploy Versioned Application Page
+      template:
+        src: index.html.j2
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: '0644'
+
+    - name: Deploy Backend Nginx Configuration
+      template:
+        src: nginx_backend.conf.j2
+        dest: /etc/nginx/sites-available/default
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Test and Reload Nginx
+
+    - name: Flush Handlers to activate Nginx config
+      meta: flush_handlers
+
+    - name: Generate SHA-256 Manifest of Application Files
+      shell: |
+        cd /var/www/html && sha256sum index.html > /var/www/html/manifest.sha256
+      args:
+        creates: /var/www/html/manifest.sha256

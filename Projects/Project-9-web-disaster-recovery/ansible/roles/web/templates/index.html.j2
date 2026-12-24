@@ -1,0 +1,23 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Disaster Recovery Portal</title>
+    <style>
+        body { font-family: sans-serif; background: #0f172a; color: #f8fafc; text-align: center; padding: 50px; }
+        .card { background: #1e293b; border-radius: 12px; padding: 30px; max-width: 600px; margin: 0 auto; }
+        .status { background: #22c55e; color: #052e16; font-weight: bold; padding: 6px 14px; border-radius: 20px; }
+        .code { font-family: monospace; background: #334155; padding: 2px 6px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Production Application</h1>
+        <p><span class="status">Operational</span></p>
+        <hr style="border-color: #334155; margin: 20px 0;">
+        <p>Served by Node: <span class="code">{{ inventory_hostname }} ({{ ansible_default_ipv4.address }})</span></p>
+        <p>App Version: <span class="code">{{ app_version }}</span></p>
+        <p>Checksum Manifest: <a style="color: #38bdf8;" href="/manifest.sha256">manifest.sha256</a></p>
+    </div>
+</body>
+</html>
