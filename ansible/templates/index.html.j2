@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FJWU Annual Tech Fest 2025</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 35px 45px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 520px;
+        }
+        h1 { color: #f9d342; margin-bottom: 10px; font-size: 2.2em; }
+        .tag { font-size: 1.1em; color: #e0e0e0; margin-bottom: 20px; }
+        .server-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: #ffffff;
+            color: #222222;
+            border-radius: 8px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+        .badge {
+            background-color: #28a745;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🚀 FJWU Tech Fest 2025</h1>
+        <p class="tag">Fatima Jinnah Women University, Rawalpindi<br>Department of Software Engineering</p>
+        <p>Automated Cloud Infrastructure Deployment via Terraform & Ansible</p>
+        <div class="server-box">
+            <span class="badge">Live Server Response</span><br>
+            Server Hostname: <span style="color: #1e3c72;">{{ ansible_hostname }}</span><br>
+            Private IP: <span style="color: #2a5298;">{{ ansible_default_ipv4.address }}</span>
+        </div>
+    </div>
+</body>
+</html>

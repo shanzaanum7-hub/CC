@@ -1,0 +1,20 @@
+# Terraform ignore files
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform.lock.hcl
+crash.log
+
+# Private keys & Secrets
+*.pem
+*.key
+id_rsa
+secrets.txt
+
+# Ansible retry files
+*.retry
+
+# OS generated files
+.DS_Store
+Thumbs.db
